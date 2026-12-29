@@ -1,0 +1,29 @@
+name: Bring back old website
+on:
+  push:
+    paths: ['.github/workflows/restore.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          set -e
+          git cat-file -e 548150c^{commit}
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+          git checkout 548150c -- . ':!.github'
+          git config user.name "Kushagra Seth"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Bring back old website"
+          git push
+          sleep 20
+          gh api -X POST repos/${{ github.repository }}/pages/builds
