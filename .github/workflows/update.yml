@@ -1,0 +1,27 @@
+name: Update website
+on:
+  push:
+    paths: ['.github/workflows/update.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          unzip -tq new-website.zip
+          unzip -qo new-website.zip
+          rm -f new-website.zip move-cupola-s.webp move-cupola.mp4 move-cupola.webp move-launch-s.webp move-launch.mp4 move-launch.webp move-news-s.webp move-news.mp4 move-news.webp news-0.mp4 news-1.mp4 news-2.mp4 news-3.mp4 news-4.mp4
+          git config user.name "Kushagra Seth"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "New website"
+          git push
+          sleep 20
+          gh api -X POST repos/${{ github.repository }}/pages/builds
